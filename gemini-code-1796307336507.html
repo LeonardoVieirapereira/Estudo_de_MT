@@ -1,0 +1,1494 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Livro Interativo de Estatística — 3 Níveis & Lousa Matemática</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Lora:ital,wght@0,400;0,600;1,400&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0b132b;
+            --bg-mid: #1c2541;
+            --paper: #fdfbf7;
+            --ink: #1e293b;
+            --navy: #1e3a8a;
+            --gold: #b45309;
+            --chalkboard: #122e22;
+            --chalkboard-border: #6b4423;
+            --chalk: #f8fafc;
+            --chalk-yellow: #fde047;
+            --chalk-blue: #7dd3fc;
+            --chalk-green: #6ee7b7;
+            --chalk-pink: #fda4af;
+            --lvl-facil: #059669;
+            --lvl-normal: #2563eb;
+            --lvl-hard: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Lora', serif;
+            background: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 55%, #090d16 100%);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1.75rem 1.25rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* Malha Milimetrada Matemática no Fundo */
+        body::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(125, 211, 252, 0.06) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(125, 211, 252, 0.06) 1px, transparent 1px),
+                linear-gradient(rgba(125, 211, 252, 0.025) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(125, 211, 252, 0.025) 1px, transparent 1px);
+            background-size: 80px 80px, 80px 80px, 16px 16px, 16px 16px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Símbolos Matemáticos Decorativos nas Laterais */
+        .math-bg-symbols {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+            font-family: 'Playfair Display', serif;
+            color: rgba(147, 197, 253, 0.07);
+            user-select: none;
+        }
+        .math-bg-symbols span {
+            position: absolute;
+            font-weight: 800;
+        }
+
+        /* Estrutura do Livro Aberto / Página */
+        .book-wrapper {
+            width: 100%;
+            max-width: 890px;
+            background: var(--paper);
+            border-radius: 6px 16px 16px 6px;
+            box-shadow: -10px 0 0 #1d4ed8, -14px 8px 30px rgba(0,0,0,0.45), 0 20px 50px rgba(0,0,0,0.4);
+            border: 1px solid #d6cfc2;
+            padding: 2.5rem 3.2rem;
+            position: relative;
+            z-index: 1;
+            background-image: linear-gradient(to right, rgba(30,58,138,0.07) 0%, transparent 4%),
+                              linear-gradient(#eee8dc 1px, transparent 1px);
+            background-size: 100% 100%, 100% 2.1rem;
+        }
+
+        /* Cabeçalho do Livro e Seletor de Capítulos */
+        .book-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px double var(--navy);
+            padding-bottom: 0.85rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .book-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--navy);
+            font-weight: 800;
+        }
+        select.chapter-select {
+            font-family: 'Lora', serif;
+            padding: 0.45rem 0.85rem;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background: #fff;
+            color: var(--navy);
+            font-weight: 600;
+            max-width: 350px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        /* Slide da Página */
+        .page-slide {
+            animation: pageTurn 0.35s ease;
+        }
+        @keyframes pageTurn {
+            from { opacity: 0; transform: translateX(15px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .cap-tag {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.78rem;
+            color: var(--gold);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        h1.cap-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            color: var(--navy);
+            margin: 0.25rem 0 1rem;
+            line-height: 1.2;
+        }
+        .cap-text {
+            font-size: 1.12rem;
+            line-height: 1.75;
+            margin-bottom: 1rem;
+            text-align: justify;
+        }
+        .formula-pill {
+            font-family: 'Fira Code', monospace;
+            background: #f1f5f9;
+            border-left: 4px solid var(--navy);
+            padding: 0.75rem 1rem;
+            font-size: 0.9rem;
+            color: var(--navy);
+            margin: 1rem 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        /* Ilustração Didática */
+        .diagram-card {
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            padding: 0.9rem;
+            margin: 1rem 0;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .diagram-card span {
+            display: block;
+            font-size: 0.82rem;
+            font-style: italic;
+            color: #64748b;
+            margin-top: 0.4rem;
+        }
+
+        /* Área da Questão Estilizada com 3 Níveis */
+        .quiz-card {
+            background: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+            border: 1px solid #cbd5e1;
+            border-top: 4px solid var(--lvl-facil);
+            border-radius: 12px;
+            padding: 1.4rem;
+            margin-top: 1.4rem;
+            box-shadow: 0 6px 20px rgba(15, 23, 42, 0.07);
+            transition: border-color 0.3s ease;
+        }
+        .quiz-card.theme-facil { border-top-color: var(--lvl-facil); }
+        .quiz-card.theme-normal { border-top-color: var(--lvl-normal); }
+        .quiz-card.theme-hard { border-top-color: var(--lvl-hard); }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.6rem;
+            margin-bottom: 0.9rem;
+            padding-bottom: 0.65rem;
+            border-bottom: 1px dashed #cbd5e1;
+        }
+        .quiz-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .quiz-title-wrap strong {
+            color: var(--navy);
+            font-size: 0.92rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Botões de Dificuldade (Fácil, Normal, Hard) */
+        .difficulty-tabs {
+            display: inline-flex;
+            background: #e2e8f0;
+            padding: 3px;
+            border-radius: 8px;
+            gap: 3px;
+        }
+        .diff-btn {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.76rem;
+            font-weight: 600;
+            border: none;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            background: transparent;
+            color: #475569;
+            transition: all 0.2s ease;
+        }
+        .diff-btn:hover { color: #0f172a; }
+        .diff-btn.active.facil { background: var(--lvl-facil); color: #fff; box-shadow: 0 2px 6px rgba(5,150,105,0.35); }
+        .diff-btn.active.normal { background: var(--lvl-normal); color: #fff; box-shadow: 0 2px 6px rgba(37,99,235,0.35); }
+        .diff-btn.active.hard { background: var(--lvl-hard); color: #fff; box-shadow: 0 2px 6px rgba(220,38,38,0.35); }
+
+        .quiz-question {
+            font-weight: 600;
+            font-size: 1.08rem;
+            color: #0f172a;
+            margin-bottom: 1rem;
+            line-height: 1.55;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.55rem;
+        }
+        .opt-item {
+            font-family: 'Lora', serif;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            text-align: left;
+            padding: 0.7rem 1rem;
+            background: #ffffff;
+            border: 1.5px solid #cbd5e1;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.98rem;
+            color: #1e293b;
+            transition: all 0.2s ease;
+        }
+        .opt-letter {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #f1f5f9;
+            color: var(--navy);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            transition: all 0.2s ease;
+        }
+        .opt-item:hover {
+            border-color: var(--navy);
+            background: #eff6ff;
+            transform: translateX(3px);
+        }
+        .opt-item:hover .opt-letter {
+            background: var(--navy);
+            color: #fff;
+        }
+        .opt-item.right {
+            background: #ecfdf5;
+            border-color: #059669;
+            color: #064e3b;
+            font-weight: 600;
+        }
+        .opt-item.right .opt-letter {
+            background: #059669;
+            color: #fff;
+        }
+        .opt-item.wrong {
+            background: #fef2f2;
+            border-color: #dc2626;
+            color: #7f1d1d;
+        }
+        .opt-item.wrong .opt-letter {
+            background: #dc2626;
+            color: #fff;
+        }
+
+        /* Controles de Paginação (Slide) */
+        .book-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 2rem;
+            padding-top: 1rem;
+            border-top: 1px solid #cbd5e1;
+        }
+        .nav-btn {
+            font-family: 'Lora', serif;
+            background: var(--navy);
+            color: #fff;
+            border: none;
+            padding: 0.65rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 3px 10px rgba(30, 58, 138, 0.25);
+        }
+        .nav-btn:hover:not(:disabled) { background: #1d4ed8; transform: translateY(-1px); }
+        .nav-btn:disabled { background: #94a3b8; cursor: not-allowed; box-shadow: none; }
+        .page-indicator { font-family: 'Fira Code', monospace; font-size: 0.88rem; color: #475569; }
+
+        /* QUADRO / LOUSA MATEMÁTICA NO CANTO SUPERIOR DIREITO (Móvel, P/M/G e Redimensionável) */
+        .chalkboard-widget {
+            position: fixed;
+            top: 1.25rem;
+            right: 1.25rem;
+            width: 340px;
+            height: 255px;
+            min-width: 285px;
+            min-height: 170px;
+            max-width: calc(100vw - 1.5rem);
+            max-height: calc(100vh - 1.5rem);
+            background-color: var(--chalkboard);
+            background-image: radial-gradient(rgba(255,255,255,0.035) 1px, transparent 0);
+            background-size: 16px 16px;
+            color: var(--chalk);
+            border: 7px solid var(--chalkboard-border);
+            border-radius: 12px;
+            box-shadow: inset 0 0 25px rgba(0,0,0,0.55), 0 16px 38px rgba(0,0,0,0.5);
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            resize: both;
+            overflow: hidden;
+        }
+        .chalkboard-widget.size-p { width: 325px; height: 235px; font-size: 0.82rem; }
+        .chalkboard-widget.size-m { width: min(500px, calc(100vw - 2rem)); height: min(390px, calc(100vh - 2rem)); font-size: 0.9rem; }
+        .chalkboard-widget.size-g { width: min(740px, calc(100vw - 2rem)); height: min(530px, calc(100vh - 2rem)); font-size: 0.98rem; }
+
+        .board-bar {
+            background: rgba(0,0,0,0.38);
+            padding: 0.55rem 0.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px dashed rgba(255,255,255,0.22);
+            cursor: grab;
+            user-select: none;
+            flex-shrink: 0;
+        }
+        .board-bar:active { cursor: grabbing; }
+        .board-bar span {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.78rem;
+            color: var(--chalk-yellow);
+            font-weight: 600;
+            white-space: nowrap;
+        }
+        .board-actions { display: flex; align-items: center; gap: 4px; }
+        .size-group {
+            display: inline-flex;
+            background: rgba(0,0,0,0.35);
+            border-radius: 5px;
+            padding: 2px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .board-actions button {
+            background: rgba(255,255,255,0.14);
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 0.22rem 0.5rem;
+            border-radius: 4px;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.72rem;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .size-group button { border: none; background: transparent; padding: 0.2rem 0.42rem; color: #cbd5e1; }
+        .size-group button.active { background: var(--chalk-yellow); color: #122e22; font-weight: 700; }
+        .board-actions button:hover { background: rgba(255,255,255,0.28); }
+        .size-group button.active:hover { background: var(--chalk-yellow); }
+
+        .board-body {
+            padding: 1rem 1.1rem;
+            font-family: 'Fira Code', monospace;
+            line-height: 1.65;
+            flex: 1;
+            overflow-y: auto;
+        }
+
+        /* Estilos Didáticos Dentro da Lousa */
+        .chalk-title {
+            color: var(--chalk-yellow);
+            font-weight: 600;
+            font-size: 1.05em;
+            border-bottom: 1px dashed rgba(253, 224, 71, 0.35);
+            padding-bottom: 0.4rem;
+            margin-bottom: 0.85rem;
+        }
+        .chalk-block { margin-bottom: 0.75rem; animation: chalkWrite 0.4s ease forwards; }
+        @keyframes chalkWrite {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .chalk-label {
+            display: inline-block;
+            font-size: 0.78em;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--chalk-blue);
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+        .chalk-formula-box {
+            background: rgba(125, 211, 252, 0.1);
+            border: 1px dashed var(--chalk-blue);
+            border-radius: 6px;
+            padding: 0.5rem 0.75rem;
+            color: var(--chalk-blue);
+            margin-top: 0.2rem;
+        }
+        .chalk-calc {
+            border-left: 2px solid rgba(255,255,255,0.3);
+            padding-left: 0.75rem;
+            color: #e2e8f0;
+        }
+        .chalk-calc b { color: var(--chalk-yellow); }
+        .chalk-tip { color: var(--chalk-pink); font-size: 0.9em; font-style: italic; }
+        .chalk-final-box {
+            background: rgba(110, 231, 183, 0.14);
+            border: 1.5px solid var(--chalk-green);
+            border-radius: 6px;
+            padding: 0.65rem 0.85rem;
+            color: var(--chalk-green);
+            font-weight: 600;
+            margin-top: 0.35rem;
+        }
+
+        @media (max-width: 700px) {
+            .book-wrapper { padding: 1.5rem 1.25rem; margin-top: 15.5rem; }
+            .chalkboard-widget.size-p { width: 300px; height: 215px; top: 0.75rem; right: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Símbolos Matemáticos Decorativos no Fundo -->
+    <div class="math-bg-symbols" aria-hidden="true">
+        <span style="top: 6%; left: 3%; font-size: 5rem;">∑</span>
+        <span style="top: 28%; left: 2%; font-size: 3.8rem;">σ²</span>
+        <span style="top: 56%; left: 4%; font-size: 4.5rem;">π</span>
+        <span style="top: 80%; left: 2.5%; font-size: 4rem;">√x</span>
+        <span style="top: 18%; right: 3%; font-size: 4.5rem;">∫</span>
+        <span style="top: 48%; right: 2.5%; font-size: 4.2rem;">μ</span>
+        <span style="top: 72%; right: 3.5%; font-size: 4.8rem;">Δ</span>
+        <span style="top: 88%; right: 2%; font-size: 3.8rem;">∞</span>
+    </div>
+
+    <main class="book-wrapper">
+        <div class="book-top">
+            <div class="book-brand">∑ Compêndio Ilustrado de Estatística</div>
+            <select id="chapterSelect" class="chapter-select" onchange="goToPage(Number(this.value))"></select>
+        </div>
+
+        <!-- Conteúdo Dinâmico da Página Atual -->
+        <div id="pageContainer" class="page-slide"></div>
+
+        <!-- Navegação entre Páginas -->
+        <div class="book-footer">
+            <button id="prevBtn" class="nav-btn" onclick="changePage(-1)">← Página Anterior</button>
+            <span id="pageIndicator" class="page-indicator">Página 1 de 17</span>
+            <button id="nextBtn" class="nav-btn" onclick="changePage(1)">Próxima Página →</button>
+        </div>
+    </main>
+
+    <!-- Quadro Negro / Lousa Matemática no Canto Superior Direito -->
+    <aside id="chalkboard" class="chalkboard-widget size-p">
+        <div id="boardHeader" class="board-bar" title="Arraste para mover • Escolha P, M ou G • Puxe o canto para redimensionar">
+            <span>✥ Lousa</span>
+            <div class="board-actions">
+                <button onclick="startBoardSolution()">▶ Resolver</button>
+                <div class="size-group" title="Escolher tamanho do quadro">
+                    <button id="btn-p" class="active" onclick="setBoardSize('p')">P</button>
+                    <button id="btn-m" onclick="setBoardSize('m')">M</button>
+                    <button id="btn-g" onclick="setBoardSize('g')">G</button>
+                </div>
+            </div>
+        </div>
+        <div id="boardContent" class="board-body">
+            Escolha o nível (<b>Fácil</b>, <b>Normal</b> ou <b>Hard</b>), responda à questão ou clique em <b>"▶ Resolver"</b>!
+        </div>
+    </aside>
+
+    <script>
+        const pages = [
+            {
+                title: "Estatística: conceito e uso",
+                text: "A Estatística coleta, organiza e interpreta dados para apoiar decisões. Divide-se em <b>Descritiva</b> (resume dados em gráficos/tabelas) e <b>Inferencial</b> (faz previsões sobre o todo usando uma parte).",
+                formula: "Dados Brutos → Organização → Análise → Decisão",
+                svg: `<svg width="100%" height="85" viewBox="0 0 520 85">
+                        <rect x="15" y="15" width="140" height="50" rx="6" fill="#dbeafe" stroke="#1e3a8a" stroke-width="2"/>
+                        <text x="85" y="45" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">1. Coleta</text>
+                        <text x="175" y="45" font-size="18" fill="#b45309">→</text>
+                        <rect x="195" y="15" width="140" height="50" rx="6" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                        <text x="265" y="45" text-anchor="middle" font-size="12" font-weight="bold" fill="#92400e">2. Descritiva</text>
+                        <text x="355" y="45" font-size="18" fill="#047857">→</text>
+                        <rect x="375" y="15" width="130" height="50" rx="6" fill="#dcfce7" stroke="#15803d" stroke-width="2"/>
+                        <text x="440" y="45" text-anchor="middle" font-size="12" font-weight="bold" fill="#14532d">3. Inferência</text>
+                      </svg>`,
+                caption: "Esquema visual do ciclo estatístico.",
+                levels: {
+                    facil: {
+                        question: "Calcular a média de gols apenas dos jogos já disputados no campeonato é um exemplo de:",
+                        options: ["Estatística Descritiva", "Estatística Inferencial"],
+                        correct: 0,
+                        solution: {
+                            dados: "Jogos já encerrados no campeonato.",
+                            regra: "Descritiva = resume o passado | Inferencial = prevê o futuro.",
+                            calculo: "1. Estamos apenas organizando números já conhecidos, sem fazer previsões.",
+                            resposta: "✔ Estatística Descritiva (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "Uma emissora entrevista 1.500 eleitores para estimar a intenção de voto de todo o estado. Essa técnica pertence à:",
+                        options: ["Estatística Descritiva", "Estatística Inferencial"],
+                        correct: 1,
+                        solution: {
+                            dados: "Amostra de 1.500 pessoas usada para estimar o resultado estadual.",
+                            regra: "Inferência Estatística = generalizar resultados da amostra para a população.",
+                            calculo: "1. A emissora extrapola os dados da pesquisa para milhões de eleitores.",
+                            resposta: "✔ Estatística Inferencial (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Ao afirmar que 'a probabilidade de chuva amanhã é de 80% com margem de erro de ±3%', qual ferramenta matemática fundamenta essa margem?",
+                        options: ["Apenas contagem descritiva", "Inferência Estatística associada à Teoria das Probabilidades"],
+                        correct: 1,
+                        solution: {
+                            dados: "Previsão futura (80%) + Intervalo de confiança (±3%).",
+                            regra: "Margem de erro e níveis de confiança são pilares da Inferência.",
+                            calculo: "1. A probabilidade modela a incerteza do evento futuro.<br>2. A inferência calcula o intervalo [77%, 83%].",
+                            resposta: "✔ Inferência Estatística e Probabilidade (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Pesquisa estatística",
+                text: "Pode ser <b>Censitária</b> (investiga 100% da população) ou <b>Amostral</b> (investiga uma parcela representativa quando o censo é caro ou inviável).",
+                formula: "Censo = 100%  |  Amostragem = Parcela Representativa",
+                svg: `<svg width="100%" height="80" viewBox="0 0 500 80">
+                        <circle cx="130" cy="40" r="30" fill="#1e3a8a"/><text x="130" y="44" text-anchor="middle" fill="#fff" font-size="11">100% Censo</text>
+                        <circle cx="350" cy="40" r="30" fill="#e2e8f0" stroke="#1e3a8a" stroke-width="2"/>
+                        <path d="M350 40 L350 10 A30 30 0 0 1 378 50 Z" fill="#b45309"/>
+                        <text x="425" y="44" font-size="11" fill="#1e293b">Fatia = Amostra</text>
+                      </svg>`,
+                caption: "Comparação visual entre Censo e Amostra.",
+                levels: {
+                    facil: {
+                        question: "O levantamento realizado pelo IBGE que visita todos os domicílios do Brasil a cada 10 anos é uma pesquisa:",
+                        options: ["Censitária", "Amostral"],
+                        correct: 0,
+                        solution: {
+                            dados: "Abrangência: 100% dos domicílios do país.",
+                            regra: "Censo = investigação total da população.",
+                            calculo: "1. Como todos os elementos são pesquisados sem exceção, trata-se de um Censo.",
+                            resposta: "✔ Censitária (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "Para testar a resistência até a quebra de um lote de 10.000 parafusos, qual pesquisa usar?",
+                        options: ["Censitária", "Amostral"],
+                        correct: 1,
+                        solution: {
+                            dados: "Lote N = 10.000; Teste destrutivo.",
+                            regra: "Testes destrutivos exigem Amostragem.",
+                            calculo: "1. Se fizermos Censo, quebraremos todas as peças e não sobrará nada para vender.",
+                            resposta: "✔ Amostral (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Uma pesquisa de audiência entrevista apenas moradores de bairros nobres para avaliar o transporte público da cidade inteira. Qual erro ocorreu?",
+                        options: ["Viés de seleção (amostra não representativa)", "Erro de censo completo"],
+                        correct: 0,
+                        solution: {
+                            dados: "População = toda a cidade; Amostra = apenas bairros nobres.",
+                            regra: "Uma amostra deve refletir proporcionalmente todos os estratos da população.",
+                            calculo: "1. Moradores de bairros nobres usam menos transporte público que a periferia.<br>2. Isso distorce o resultado (Viés de Seleção).",
+                            resposta: "✔ Viés de seleção (Alternativa A)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "População e amostra",
+                text: "<b>População (N)</b> é o universo total estudado. <b>Amostra (n)</b> é o subconjunto selecionado para representar essa população.",
+                formula: "n ⊂ N  (Amostra contida na População)",
+                svg: `<svg width="100%" height="90" viewBox="0 0 500 90">
+                        <ellipse cx="170" cy="45" rx="110" ry="36" fill="#eff6ff" stroke="#1e3a8a" stroke-width="2"/>
+                        <text x="170" y="49" text-anchor="middle" font-size="12" font-weight="bold" fill="#1e3a8a">População (N = 2.000)</text>
+                        <circle cx="380" cy="45" r="32" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                        <text x="380" y="49" text-anchor="middle" font-size="11" font-weight="bold" fill="#92400e">Amostra (n)</text>
+                      </svg>`,
+                caption: "Extração da amostra n a partir da população N.",
+                levels: {
+                    facil: {
+                        question: "De 800 alunos de uma escola, 60 foram entrevistados sobre merenda. Qual é o valor de n?",
+                        options: ["n = 800", "n = 60"],
+                        correct: 1,
+                        solution: {
+                            dados: "Total = 800 alunos; Entrevistados = 60.",
+                            regra: "N = População | n = Amostra.",
+                            calculo: "1. Universo total: N = 800.<br>2. Parte selecionada: <b>n = 60</b>.",
+                            resposta: "✔ n = 60 (Alternativa B)"
+                        }
+                    },
+                    normal: {
+                        question: "Uma amostra representa 5% de uma população de N = 4.000 peças. Quantas peças formam a amostra n?",
+                        options: ["20 peças", "200 peças", "400 peças"],
+                        correct: 1,
+                        solution: {
+                            dados: "N = 4.000  |  Percentual = 5% (0,05)",
+                            regra: "n = 0,05 × N",
+                            calculo: "1. n = 0,05 × 4.000 = <b>200 peças</b>.",
+                            resposta: "✔ 200 peças (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Numa escola com 600 meninas e 400 meninos (N = 1.000), queremos uma amostra estratificada proporcional de n = 100 alunos. Quantos meninos devem ser sorteados?",
+                        options: ["40 meninos", "50 meninos", "60 meninos"],
+                        correct: 0,
+                        solution: {
+                            dados: "Meninos = 400 de 1.000 (40%)  |  Amostra total n = 100.",
+                            regra: "Amostragem Estratificada mantém a mesma proporção de cada grupo.",
+                            calculo: "1. Proporção de meninos: 400 ÷ 1.000 = <b>40%</b>.<br>2. Aplicando na amostra: 40% de 100 = <b>40 meninos</b>.",
+                            resposta: "✔ 40 meninos (Alternativa A)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Tipos de variáveis",
+                text: "<b>Qualitativas</b> expressam categorias (<i>Nominal</i> sem ordem; <i>Ordinal</i> com ordem). <b>Quantitativas</b> expressam números (<i>Discreta</i> por contagem; <i>Contínua</i> por medição).",
+                formula: "Qualitativa (Nominal/Ordinal) • Quantitativa (Discreta/Contínua)",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "A variável 'Cor favorita de um grupo de amigos' é classificada como:",
+                        options: ["Qualitativa Nominal", "Qualitativa Ordinal", "Quantitativa Discreta"],
+                        correct: 0,
+                        solution: {
+                            dados: "Valores possíveis: Azul, Verde, Vermelho...",
+                            regra: "Atributo sem hierarquia = Qualitativa Nominal.",
+                            calculo: "1. Não é número (Qualitativa).<br>2. Não existe ordem de grandeza entre cores (Nominal).",
+                            resposta: "✔ Qualitativa Nominal (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "A variável 'Número de irmãos de um estudante' é classificada como:",
+                        options: ["Quantitativa Discreta", "Quantitativa Contínua", "Qualitativa Ordinal"],
+                        correct: 0,
+                        solution: {
+                            dados: "Valores: 0, 1, 2, 3...",
+                            regra: "Contagem inteira = Quantitativa Discreta.",
+                            calculo: "1. Resulta de contagem (não existe 1,5 irmão).",
+                            resposta: "✔ Quantitativa Discreta (Alternativa A)"
+                        }
+                    },
+                    hard: {
+                        question: "Considere: I) Grau de escolaridade; II) Massa corporal (kg); III) CEP residencial. As classificações corretas são, respectivamente:",
+                        options: [
+                            "Ordinal, Contínua e Nominal",
+                            "Nominal, Discreta e Contínua",
+                            "Ordinal, Discreta e Ordinal"
+                        ],
+                        correct: 0,
+                        solution: {
+                            dados: "I) Escolaridade | II) Massa (kg) | III) CEP",
+                            regra: "CEP é um código identificador (categoria), não uma quantidade!",
+                            calculo: "1. Escolaridade tem ordem (Fundamental < Médio < Superior) → <b>Ordinal</b>.<br>2. Massa vem de medição decimal → <b>Contínua</b>.<br>3. CEP identifica rua (somar dois CEPs não faz sentido) → <b>Nominal</b>.",
+                            resposta: "✔ Ordinal, Contínua e Nominal (Alternativa A)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Distribuição de frequência",
+                text: "Agrupa os dados contando a ocorrência de cada valor: <b>Frequência Absoluta (fᵢ)</b>, <b>Relativa (frᵢ = fᵢ / n)</b> e <b>Acumulada (Fᵢ)</b>.",
+                formula: "frᵢ = fᵢ / n    |    % = frᵢ × 100",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Em uma pesquisa com n = 10 alunos, 4 tiraram nota 8. Qual é a frequência absoluta (fᵢ) da nota 8?",
+                        options: ["4", "40%", "10"],
+                        correct: 0,
+                        solution: {
+                            dados: "Contagem direta de ocorrências = 4.",
+                            regra: "Frequência Absoluta (fᵢ) é o número exato de repetições.",
+                            calculo: "1. Como 4 alunos tiraram nota 8, <b>fᵢ = 4</b>.",
+                            resposta: "✔ 4 (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "Num grupo de n = 20 pessoas, 6 usam óculos. Qual a frequência relativa percentual?",
+                        options: ["6%", "30%", "60%"],
+                        correct: 1,
+                        solution: {
+                            dados: "fᵢ = 6  |  n = 20",
+                            regra: "fr% = (fᵢ ÷ n) × 100",
+                            calculo: "1. fr = 6 ÷ 20 = 0,30<br>2. 0,30 × 100 = <b>30%</b>.",
+                            resposta: "✔ 30% (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Em uma tabela de 3 linhas, a 1ª linha tem f₁ = 5, a 2ª tem frequência relativa fr₂ = 0,25 e o total é n = 40. Qual é a Frequência Acumulada da 2ª linha (F₂)?",
+                        options: ["10", "15", "25"],
+                        correct: 1,
+                        solution: {
+                            dados: "f₁ = 5  |  fr₂ = 0,25  |  n = 40",
+                            regra: "f₂ = fr₂ × n   e   F₂ = f₁ + f₂",
+                            calculo: "1. Ache f₂: 0,25 × 40 = <b>10</b>.<br>2. Some com a anterior: F₂ = 5 + 10 = <b>15</b>.",
+                            resposta: "✔ F₂ = 15 (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Representação gráfica",
+                text: "Gráficos facilitam a leitura: <b>Barras/Colunas</b> comparam categorias; <b>Setores (Pizza)</b> dividem 360° em proporções; <b>Linhas</b> mostram evolução no tempo.",
+                formula: "Ângulo no Setor (α) = (fᵢ / n) × 360°",
+                svg: `<svg width="100%" height="90" viewBox="0 0 400 90">
+                        <circle cx="200" cy="45" r="36" fill="#93c5fd" stroke="#1e3a8a" stroke-width="2"/>
+                        <path d="M200 45 L200 9 A36 36 0 0 1 236 45 Z" fill="#b45309"/>
+                        <text x="255" y="38" font-size="11" fill="#b45309" font-weight="bold">90° = 25% do círculo</text>
+                      </svg>`,
+                caption: "Proporção angular no gráfico de setores.",
+                levels: {
+                    facil: {
+                        question: "Qual ângulo representa 50% (metade) de um gráfico de setores?",
+                        options: ["90°", "180°", "360°"],
+                        correct: 1,
+                        solution: {
+                            dados: "Percentual = 50%  |  Círculo = 360°",
+                            regra: "α = 0,50 × 360°",
+                            calculo: "1. Metade de 360° = <b>180°</b>.",
+                            resposta: "✔ 180° (Alternativa B)"
+                        }
+                    },
+                    normal: {
+                        question: "Num gráfico de pizza, uma fatia possui ângulo de 72°. Qual percentual do total ela representa?",
+                        options: ["15%", "20%", "25%"],
+                        correct: 1,
+                        solution: {
+                            dados: "Ângulo α = 72°  |  Total = 360°",
+                            regra: "% = (α ÷ 360°) × 100",
+                            calculo: "1. 72 ÷ 360 = 0,20<br>2. 0,20 × 100 = <b>20%</b>.",
+                            resposta: "✔ 20% (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Em uma pesquisa com n = 180 votos, o candidato X recebeu 45 votos e o Y recebeu 60 votos. Qual a soma dos ângulos de X e Y no gráfico de setores?",
+                        options: ["105°", "210°", "240°"],
+                        correct: 1,
+                        solution: {
+                            dados: "Total de votos X + Y = 45 + 60 = 105  |  n = 180",
+                            regra: "α = (f_total ÷ n) × 360°",
+                            calculo: "1. Note que 360° ÷ 180 = <b>2° por voto</b>.<br>2. Para 105 votos: 105 × 2° = <b>210°</b>.",
+                            resposta: "✔ 210° (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Histograma de frequência",
+                text: "Gráfico de retângulos <b>justapostos (colados)</b> usado para variáveis contínuas divididas em intervalos de classe.",
+                formula: "Base = Amplitude da Classe (h)   |   Altura = Frequência (fᵢ)",
+                svg: `<svg width="100%" height="100" viewBox="0 0 460 100">
+                        <line x1="50" y1="80" x2="400" y2="80" stroke="#1e293b" stroke-width="2"/>
+                        <rect x="70" y="45" width="70" height="35" fill="#93c5fd" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <rect x="140" y="20" width="70" height="60" fill="#2563eb" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <rect x="210" y="35" width="70" height="45" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.5"/>
+                        <text x="175" y="14" text-anchor="middle" font-size="10" fill="#1e3a8a" font-weight="bold">Barras coladas = Continuidade</text>
+                      </svg>`,
+                caption: "Histograma: o fim de um intervalo inicia o próximo.",
+                levels: {
+                    facil: {
+                        question: "O que diferencia visualmente um Histograma de um gráfico de colunas comum?",
+                        options: ["As barras são coladas umas nas outras.", "As barras são sempre horizontais."],
+                        correct: 0,
+                        solution: {
+                            dados: "Análise visual do Histograma.",
+                            regra: "Barras justapostas indicam continuidade numérica.",
+                            calculo: "1. Não há espaço entre as classes porque onde termina uma, começa a próxima.",
+                            resposta: "✔ As barras são coladas umas nas outras (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "Se uma barra de histograma vai de 150 cm a 160 cm e tem altura 12, o que esses números significam?",
+                        options: [
+                            "12 pessoas medem entre 150 cm e 160 cm",
+                            "150 pessoas medem 12 cm"
+                        ],
+                        correct: 0,
+                        solution: {
+                            dados: "Eixo X (base) = [150, 160)  |  Eixo Y (altura) = 12",
+                            regra: "Base = Intervalo da variável  |  Altura = Frequência (fᵢ).",
+                            calculo: "1. A base mostra a faixa de altura e o eixo vertical mostra a contagem de pessoas.",
+                            resposta: "✔ 12 pessoas medem entre 150 e 160 cm (Alternativa A)"
+                        }
+                    },
+                    hard: {
+                        question: "Em um histograma, a área de cada retângulo é proporcional à frequência. Se a classe [10, 20) tem base 10 e altura 6 (área 60), qual deve ser a altura da classe [20, 40) (base 20) se ela também tiver a mesma frequência?",
+                        options: ["Altura 6", "Altura 3", "Altura 12"],
+                        correct: 1,
+                        solution: {
+                            dados: "Classe 1: base 10, altura 6 → Área = 60. Classe 2: base 20, mesma Área = 60.",
+                            regra: "Densidade de Frequência: Altura = Área ÷ Base",
+                            calculo: "1. Como a base dobrou (de 10 para 20), para manter a mesma área (60):<br>2. Altura = 60 ÷ 20 = <b>3</b>.",
+                            resposta: "✔ Altura 3 (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Medidas de tendência central (não agrupados)",
+                text: "<b>Média (x̄)</b>: soma dividida pelo total. <b>Mediana (Md)</b>: valor central após ordenar. <b>Moda (Mo)</b>: valor que mais se repete.",
+                formula: "x̄ = ∑xᵢ / n   |   Md = centro do rol   |   Mo = maior frequência",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Qual é a Média Aritmética simples de {4, 6, 8}?",
+                        options: ["6", "9", "18"],
+                        correct: 0,
+                        solution: {
+                            dados: "Valores: 4, 6 e 8  |  n = 3",
+                            regra: "x̄ = (x₁ + x₂ + x₃) ÷ 3",
+                            calculo: "1. Soma: 4 + 6 + 8 = 18<br>2. Divide por 3: 18 ÷ 3 = <b>6</b>.",
+                            resposta: "✔ 6 (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "Calcule a Média e a Mediana de: {10, 4, 6, 10, 20}.",
+                        options: ["Média 10 e Mediana 10", "Média 10 e Mediana 6"],
+                        correct: 0,
+                        solution: {
+                            dados: "Conjunto: {10, 4, 6, 10, 20}  |  n = 5",
+                            regra: "Ordenar o rol antes de achar a Mediana!",
+                            calculo: "1. Média: (10+4+6+10+20) ÷ 5 = 50 ÷ 5 = <b>10</b>.<br>2. Rol ordenado: {4, 6, <b>[10]</b>, 10, 20} → Centro = <b>10</b>.",
+                            resposta: "✔ Média 10 e Mediana 10 (Alternativa A)"
+                        }
+                    },
+                    hard: {
+                        question: "A média de 4 números é 15. Ao adicionar um 5º número, a nova média passa a ser 17. Qual foi o 5º número adicionado?",
+                        options: ["19", "25", "27"],
+                        correct: 1,
+                        solution: {
+                            dados: "Média de 4 números = 15  |  Média de 5 números = 17",
+                            regra: "Soma = Média × Quantidade",
+                            calculo: "1. Soma inicial (4 núm): 4 × 15 = <b>60</b>.<br>2. Nova soma (5 núm): 5 × 17 = <b>85</b>.<br>3. Diferença (5º número): 85 − 60 = <b>25</b>.",
+                            resposta: "✔ 25 (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Moda e mediana (agrupados sem intervalo)",
+                text: "Em tabelas simples (xᵢ e fᵢ), a <b>Moda</b> é o xᵢ de maior frequência fᵢ. A <b>Mediana</b> é encontrada localizando a posição <code>n/2</code> na Frequência Acumulada (Fᵢ).",
+                formula: "Posição Md = n / 2 (localizar em Fᵢ)",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Tabela de filhos: 0 filhos (f=3), 1 filho (f=9), 2 filhos (f=4). Qual a Moda?",
+                        options: ["9 filhos", "1 filho"],
+                        correct: 1,
+                        solution: {
+                            dados: "Maior frequência f = 9 ocorre em x = 1 filho.",
+                            regra: "Moda é o valor da variável xᵢ, nunca a frequência fᵢ.",
+                            calculo: "1. Como 9 famílias têm 1 filho, a moda é <b>1 filho</b>.",
+                            resposta: "✔ 1 filho (Alternativa B)"
+                        }
+                    },
+                    normal: {
+                        question: "Notas de 9 alunos: Nota 6 (f=2), Nota 7 (f=3), Nota 9 (f=4). Qual é a Mediana?",
+                        options: ["Nota 7", "Nota 9"],
+                        correct: 0,
+                        solution: {
+                            dados: "n = 9 alunos (ímpar)  |  F₁ = 2, F₂ = 5, F₃ = 9",
+                            regra: "Posição central = (9 + 1) ÷ 2 = 5º aluno.",
+                            calculo: "1. Os 2 primeiros tiraram 6 (posições 1 e 2).<br>2. Do 3º ao <b>5º aluno</b> tiraram <b>Nota 7</b>.",
+                            resposta: "✔ Nota 7 (Alternativa A)"
+                        }
+                    },
+                    hard: {
+                        question: "Numa tabela de 20 elementos (n par): x=10 (f=6), x=20 (f=4), x=30 (f=10). Qual é a Mediana?",
+                        options: ["20", "25", "30"],
+                        correct: 1,
+                        solution: {
+                            dados: "n = 20  |  F₁ = 6 (x=10), F₂ = 10 (x=20), F₃ = 20 (x=30)",
+                            regra: "Para n = 20 (par), Md = média entre o 10º e o 11º termo.",
+                            calculo: "1. O 10º termo termina na 2ª linha: <b>x₁₀ = 20</b>.<br>2. O 11º termo inicia na 3ª linha: <b>x₁₁ = 30</b>.<br>3. Média: (20 + 30) ÷ 2 = <b>25</b>.",
+                            resposta: "✔ 25 (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Tendência central (sem intervalo — Média)",
+                text: "Calculamos a média multiplicando cada valor xᵢ pela sua frequência fᵢ e dividindo pelo total de elementos.",
+                formula: "x̄ = ∑(xᵢ · fᵢ) / ∑fᵢ",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Calcule a média: Nota 5 (f = 2) e Nota 8 (f = 4).",
+                        options: ["6,5", "7,0"],
+                        correct: 1,
+                        solution: {
+                            dados: "x₁=5 (f₁=2)  |  x₂=8 (f₂=4)",
+                            regra: "x̄ = (5·2 + 8·4) ÷ (2 + 4)",
+                            calculo: "1. (10 + 32) ÷ 6 = 42 ÷ 6 = <b>7,0</b>.",
+                            resposta: "✔ 7,0 (Alternativa B)"
+                        }
+                    },
+                    normal: {
+                        question: "Gols por partida: 0 gols (3 jogos), 1 gol (4 jogos), 2 gols (3 jogos). Qual a média de gols por jogo?",
+                        options: ["1,0 gol", "1,5 gol", "2,0 gols"],
+                        correct: 0,
+                        solution: {
+                            dados: "Total de jogos n = 3 + 4 + 3 = 10.",
+                            regra: "x̄ = ∑(xᵢ · fᵢ) ÷ 10",
+                            calculo: "1. Total de gols: (0×3) + (1×4) + (2×3) = 0 + 4 + 6 = <b>10 gols</b>.<br>2. Média: 10 ÷ 10 = <b>1,0 gol/jogo</b>.",
+                            resposta: "✔ 1,0 gol (Alternativa A)"
+                        }
+                    },
+                    hard: {
+                        question: "Numa sala, 10 meninos tiveram média 6,0 e 'k' meninas tiveram média 8,0. Se a média geral da turma foi 7,2, quantas meninas há na sala?",
+                        options: ["12 meninas", "15 meninas", "20 meninas"],
+                        correct: 1,
+                        solution: {
+                            dados: "Meninos: 10 (média 6)  |  Meninas: k (média 8)  |  Geral: 7,2",
+                            regra: "(10×6 + k×8) ÷ (10 + k) = 7,2",
+                            calculo: "1. 60 + 8k = 7,2 × (10 + k) = 72 + 7,2k<br>2. 8k − 7,2k = 72 − 60 → 0,8k = 12<br>3. k = 12 ÷ 0,8 = <b>15 meninas</b>.",
+                            resposta: "✔ 15 meninas (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Tendência central (com intervalo de classe I)",
+                text: "Quando há faixas (ex: <code>10 ⊢ 30</code>), usamos o <b>Ponto Médio (pmᵢ)</b> como representante da classe para achar a média.",
+                formula: "pmᵢ = (L_inf + L_sup) / 2   |   x̄ = ∑(pmᵢ · fᵢ) / n",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Qual o ponto médio da classe '40 ⊢ 60'?",
+                        options: ["20", "50", "100"],
+                        correct: 1,
+                        solution: {
+                            dados: "L_inf = 40  |  L_sup = 60",
+                            regra: "pm = (40 + 60) ÷ 2",
+                            calculo: "1. 100 ÷ 2 = <b>50</b>.",
+                            resposta: "✔ 50 (Alternativa B)"
+                        }
+                    },
+                    normal: {
+                        question: "Calcule a média aproximada: classe '0 ⊢ 10' (f = 2) e classe '10 ⊢ 20' (f = 6).",
+                        options: ["10,0", "12,5", "15,0"],
+                        correct: 1,
+                        solution: {
+                            dados: "pm₁ = 5 (f₁=2)  |  pm₂ = 15 (f₂=6)  |  n = 8",
+                            regra: "x̄ = (pm₁·f₁ + pm₂·f₂) ÷ n",
+                            calculo: "1. (5×2 + 15×6) ÷ 8 = (10 + 90) ÷ 8 = 100 ÷ 8 = <b>12,5</b>.",
+                            resposta: "✔ 12,5 (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Na fórmula da Mediana com intervalos Md = Lᵢ + [((n/2 − F_ant) / f_md) · h], se n=40, Lᵢ=20, F_ant=12, f_md=16 e h=10, qual é o valor de Md?",
+                        options: ["22,5", "25,0", "27,5"],
+                        correct: 1,
+                        solution: {
+                            dados: "n/2 = 20  |  Lᵢ = 20  |  F_ant = 12  |  f_md = 16  |  h = 10",
+                            regra: "Md = 20 + [((20 − 12) ÷ 16) × 10]",
+                            calculo: "1. Numerador: 20 − 12 = <b>8</b><br>2. Fração: 8 ÷ 16 = <b>0,5</b><br>3. Multiplica por h: 0,5 × 10 = <b>5</b><br>4. Soma com Lᵢ: 20 + 5 = <b>25,0</b>.",
+                            resposta: "✔ Md = 25,0 (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Medidas de dispersão",
+                text: "Medem o espalhamento dos dados: <b>Amplitude (Máx - Mín)</b>, <b>Variância (s²)</b> e <b>Desvio Padrão (s)</b>.",
+                formula: "AT = X_máx - X_mín   |   s = √Variância",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Se a Variância (s²) de um conjunto é 16, qual é o Desvio Padrão (s)?",
+                        options: ["4", "8", "256"],
+                        correct: 0,
+                        solution: {
+                            dados: "s² = 16",
+                            regra: "s = √16",
+                            calculo: "1. Raiz quadrada de 16 = <b>4</b>.",
+                            resposta: "✔ s = 4 (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "Calcule o Desvio Padrão populacional (σ) dos valores {2, 4, 6}:",
+                        options: ["√(8/3) ≈ 1,63", "4,0", "0"],
+                        correct: 0,
+                        solution: {
+                            dados: "Valores: 2, 4, 6  |  Média μ = 4  |  N = 3",
+                            regra: "σ² = [(2−4)² + (4−4)² + (6−4)²] ÷ 3",
+                            calculo: "1. Desvios ao quadrado: (−2)² + 0² + 2² = 4 + 0 + 4 = <b>8</b>.<br>2. Variância σ² = 8/3.<br>3. Desvio Padrão σ = <b>√(8/3) ≈ 1,63</b>.",
+                            resposta: "✔ √(8/3) ≈ 1,63 (Alternativa A)"
+                        }
+                    },
+                    hard: {
+                        question: "Se somarmos +10 pontos a todas as notas de uma turma, o que acontece com a Média e com o Desvio Padrão?",
+                        options: [
+                            "Ambos aumentam +10",
+                            "A Média aumenta +10 e o Desvio Padrão não muda",
+                            "Ambos permanecem iguais"
+                        ],
+                        correct: 1,
+                        solution: {
+                            dados: "Translação aditiva: x'_i = xᵢ + 10",
+                            regra: "Somar uma constante desloca a média, mas mantém as distâncias entre os dados.",
+                            calculo: "1. A média sobe +10 pontos.<br>2. Como todos subiram juntos, a distância (xᵢ − x̄) permanece idêntica → <b>Desvio Padrão inalterado</b>.",
+                            resposta: "✔ Média +10 e Desvio Padrão igual (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Quartis",
+                text: "Dividem os dados ordenados em 4 partes de 25%: <b>Q₁ (25%)</b>, <b>Q₂ (50% = Mediana)</b> e <b>Q₃ (75%)</b>.",
+                formula: "AIQ = Q₃ - Q₁ (Amplitude Interquartil)",
+                svg: `<svg width="100%" height="65" viewBox="0 0 440 65">
+                        <rect x="20" y="15" width="100" height="25" fill="#dbeafe" stroke="#1e3a8a"/>
+                        <rect x="120" y="15" width="100" height="25" fill="#93c5fd" stroke="#1e3a8a"/>
+                        <rect x="220" y="15" width="100" height="25" fill="#60a5fa" stroke="#1e3a8a"/>
+                        <rect x="320" y="15" width="100" height="25" fill="#3b82f6" stroke="#1e3a8a"/>
+                        <text x="120" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">Q₁</text>
+                        <text x="220" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">Q₂</text>
+                        <text x="320" y="55" text-anchor="middle" font-size="11" font-weight="bold" fill="#b45309">Q₃</text>
+                      </svg>`,
+                caption: "Cada bloco contém exatamente 25% das observações.",
+                levels: {
+                    facil: {
+                        question: "Se Q₁ = 12 e Q₃ = 28, qual é a Amplitude Interquartil (AIQ)?",
+                        options: ["16", "20", "40"],
+                        correct: 0,
+                        solution: {
+                            dados: "Q₁ = 12  |  Q₃ = 28",
+                            regra: "AIQ = Q₃ − Q₁",
+                            calculo: "1. 28 − 12 = <b>16</b>.",
+                            resposta: "✔ AIQ = 16 (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "No conjunto ordenado {2, 4, 6, 8, 10, 12, 14, 16}, qual é o valor de Q₁?",
+                        options: ["4", "5", "6"],
+                        correct: 1,
+                        solution: {
+                            dados: "Metade inferior (4 menores): {2, 4, 6, 8}",
+                            regra: "Q₁ = Mediana da primeira metade dos dados.",
+                            calculo: "1. Os termos centrais da metade inferior são 4 e 6.<br>2. Q₁ = (4 + 6) ÷ 2 = <b>5</b>.",
+                            resposta: "✔ Q₁ = 5 (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Pela regra de Tukey, um valor é considerado outlier superior se ultrapassar Q₃ + 1,5·AIQ. Se Q₁ = 20 e Q₃ = 40, a partir de qual valor um dado é outlier superior?",
+                        options: ["60", "70", "80"],
+                        correct: 1,
+                        solution: {
+                            dados: "Q₁ = 20  |  Q₃ = 40  |  AIQ = 40 − 20 = 20",
+                            regra: "Limite Superior = Q₃ + 1,5 × AIQ",
+                            calculo: "1. 1,5 × 20 = <b>30</b>.<br>2. Limite = 40 + 30 = <b>70</b>.",
+                            resposta: "✔ Acima de 70 (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Box-plot",
+                text: "Desenha os 5 números-resumo (<b>Mín, Q₁, Mediana, Q₃, Máx</b>) em uma caixa central com hastes laterais.",
+                formula: "Caixa = de Q₁ até Q₃   |   Traço interno = Mediana",
+                svg: `<svg width="100%" height="85" viewBox="0 0 460 85">
+                        <line x1="60" y1="40" x2="400" y2="40" stroke="#475569" stroke-width="2"/>
+                        <line x1="60" y1="25" x2="60" y2="55" stroke="#1e3a8a" stroke-width="2.5"/>
+                        <line x1="400" y1="25" x2="400" y2="55" stroke="#1e3a8a" stroke-width="2.5"/>
+                        <rect x="140" y="20" width="180" height="40" fill="#fef3c7" stroke="#b45309" stroke-width="2"/>
+                        <line x1="210" y1="20" x2="210" y2="60" stroke="#15803d" stroke-width="3"/>
+                        <text x="60" y="74" text-anchor="middle" font-size="10">Mín</text>
+                        <text x="140" y="14" text-anchor="middle" font-size="10" fill="#b45309">Q₁</text>
+                        <text x="210" y="74" text-anchor="middle" font-size="10" fill="#15803d" font-weight="bold">Md</text>
+                        <text x="320" y="14" text-anchor="middle" font-size="10" fill="#b45309">Q₃</text>
+                        <text x="400" y="74" text-anchor="middle" font-size="10">Máx</text>
+                      </svg>`,
+                caption: "Estrutura visual do Diagrama de Caixa (Box-plot).",
+                levels: {
+                    facil: {
+                        question: "Qual linha divide o interior da caixa no Box-plot?",
+                        options: ["A Média", "A Mediana (Q₂)", "A Moda"],
+                        correct: 1,
+                        solution: {
+                            dados: "Anatomia do Box-plot.",
+                            regra: "Corte interno = Q₂ = Mediana.",
+                            calculo: "1. O Box-plot usa os quartis; o traço interno é sempre a <b>Mediana</b>.",
+                            resposta: "✔ A Mediana Q₂ (Alternativa B)"
+                        }
+                    },
+                    normal: {
+                        question: "Que porcentagem dos dados está contida dentro da caixa retangular (entre Q₁ e Q₃)?",
+                        options: ["25%", "50%", "75%"],
+                        correct: 1,
+                        solution: {
+                            dados: "Início da caixa = Q₁ (25%)  |  Fim = Q₃ (75%)",
+                            regra: "75% − 25% = 50%",
+                            calculo: "1. Metade de todas as observações fica concentrada dentro da caixa.",
+                            resposta: "✔ 50% (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Em um Box-plot, a linha da Mediana está muito próxima da borda esquerda (Q₁) e a haste direita é bem longa. Isso indica assimetria:",
+                        options: [
+                            "Positiva (à direita)",
+                            "Negativa (à esquerda)",
+                            "Simétrica perfeita"
+                        ],
+                        correct: 0,
+                        solution: {
+                            dados: "Cauda/haste alongada para a direita (valores altos).",
+                            regra: "A direção da cauda mais longa define o sentido da assimetria.",
+                            calculo: "1. Os dados estão concentrados na esquerda (valores baixos) e espalhados à direita.<br>2. Portanto, há <b>Assimetria Positiva (à direita)</b>.",
+                            resposta: "✔ Assimetria Positiva à direita (Alternativa A)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Construção e conversão entre gráficos",
+                text: "Converter tabela em gráfico de setores exige regra de três proporcional entre a frequência e 360°.",
+                formula: "α = (fᵢ / n) × 360°",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Em 30 alunos, 10 preferem Geometria. Qual o ângulo no gráfico de pizza?",
+                        options: ["100°", "120°", "150°"],
+                        correct: 1,
+                        solution: {
+                            dados: "fᵢ = 10  |  n = 30",
+                            regra: "α = (10 ÷ 30) × 360°",
+                            calculo: "1. (1/3) × 360° = <b>120°</b>.",
+                            resposta: "✔ 120° (Alternativa B)"
+                        }
+                    },
+                    normal: {
+                        question: "Numa tabela, 45% preferem futebol, 35% vôlei e o restante basquete. Qual o ângulo do setor de basquete?",
+                        options: ["36°", "72°", "90°"],
+                        correct: 1,
+                        solution: {
+                            dados: "Basquete = 100% − (45% + 35%) = 20%",
+                            regra: "Cada 1% equivale a 3,6° (360° ÷ 100).",
+                            calculo: "1. 20 × 3,6° = <b>72°</b>.",
+                            resposta: "✔ 72° (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "Ao converter um gráfico de barras para pizza, a barra A tem altura 12 cm, a B tem 8 cm e a C tem 4 cm. Qual o ângulo da barra B?",
+                        options: ["90°", "120°", "144°"],
+                        correct: 1,
+                        solution: {
+                            dados: "Soma das alturas = 12 + 8 + 4 = 24 cm  |  Barra B = 8 cm",
+                            regra: "α_B = (8 ÷ 24) × 360°",
+                            calculo: "1. Proporção de B: 8 ÷ 24 = <b>1/3</b>.<br>2. Ângulo: (1/3) × 360° = <b>120°</b>.",
+                            resposta: "✔ 120° (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Diagrama de ramos e folhas",
+                text: "Separa cada número em <b>Ramo</b> (dezena) e <b>Folha</b> (unidade), preservando todos os dados originais.",
+                formula: "42 → Ramo: 4 | Folha: 2",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Na linha '2 | 1 5 9' de um diagrama de ramos e folhas, qual é o maior número?",
+                        options: ["9", "29", "2159"],
+                        correct: 1,
+                        solution: {
+                            dados: "Ramo 2 (20) + Folha 9",
+                            regra: "Valor = Ramo×10 + Folha",
+                            calculo: "1. Os números são 21, 25 e <b>29</b>.",
+                            resposta: "✔ 29 (Alternativa B)"
+                        }
+                    },
+                    normal: {
+                        question: "Dado o diagrama:  1 | 2 4   e   2 | 0 6 8. Quantos números há ao todo no conjunto?",
+                        options: ["2 números", "5 números", "7 números"],
+                        correct: 1,
+                        solution: {
+                            dados: "Linha 1: 2 folhas (12, 14)  |  Linha 2: 3 folhas (20, 26, 28)",
+                            regra: "Total de dados = Total de folhas à direita.",
+                            calculo: "1. 2 + 3 = <b>5 números</b>.",
+                            resposta: "✔ 5 números (Alternativa B)"
+                        }
+                    },
+                    hard: {
+                        question: "No diagrama:  1 | 0 4 8   |   2 | 2 5 5 9. Qual é a Mediana desse conjunto?",
+                        options: ["18", "22", "25"],
+                        correct: 1,
+                        solution: {
+                            dados: "Dados ordenados: {10, 14, 18, [22], 25, 25, 29} (n = 7)",
+                            regra: "Para n = 7, a mediana é a 4ª folha em ordem crescente.",
+                            calculo: "1ª: 10 | 2ª: 14 | 3ª: 18 | <b>4ª: 22</b>.",
+                            resposta: "✔ Mediana = 22 (Alternativa B)"
+                        }
+                    }
+                }
+            },
+            {
+                title: "Critérios de seleção de gráficos",
+                text: "<b>Linhas</b> = tempo; <b>Setores</b> = poucas partes de um todo; <b>Barras</b> = categorias; <b>Histograma</b> = intervalos contínuos.",
+                formula: "Variável + Objetivo = Escolha do Gráfico Ideal",
+                svg: "",
+                levels: {
+                    facil: {
+                        question: "Para mostrar o crescimento da população do Brasil de 1950 a 2026, qual gráfico escolher?",
+                        options: ["Gráfico de Linhas", "Gráfico de Setores (Pizza)"],
+                        correct: 0,
+                        solution: {
+                            dados: "Série temporal (1950 a 2026).",
+                            regra: "Evolução no tempo → Gráfico de Linhas.",
+                            calculo: "1. Conecta os anos mostrando tendência de alta ou queda.",
+                            resposta: "✔ Gráfico de Linhas (Alternativa A)"
+                        }
+                    },
+                    normal: {
+                        question: "Por que NÃO devemos usar um Gráfico de Pizza para representar 25 marcas diferentes de celulares?",
+                        options: [
+                            "Porque muitas fatias pequenas tornam a leitura ilegível",
+                            "Porque gráficos de pizza só aceitam números negativos"
+                        ],
+                        correct: 0,
+                        solution: {
+                            dados: "25 categorias distintas.",
+                            regra: "Setores funcionam bem até no máximo 5 ou 6 categorias.",
+                            calculo: "1. Com 25 fatias, o gráfico fica poluído; o ideal é usar <b>Barras Horizontais</b>.",
+                            resposta: "✔ Muitas fatias prejudicam a leitura (Alternativa A)"
+                        }
+                    },
+                    hard: {
+                        question: "Você precisa comparar simultaneamente a mediana, os quartis e os outliers dos salários de 4 departamentos diferentes. Qual é o gráfico ideal?",
+                        options: ["Box-plot comparativo", "Gráfico de Setores", "Polígono de Frequência"],
+                        correct: 0,
+                        solution: {
+                            dados: "Comparação de dispersão, quartis e outliers entre 4 grupos.",
+                            regra: "Box-plots lado a lado resumem 5 medidas e outliers de cada grupo.",
+                            calculo: "1. Nenhum outro gráfico exibe Q₁, Mediana, Q₃ e outliers com tanta clareza comparativa.",
+                            resposta: "✔ Box-plot comparativo (Alternativa A)"
+                        }
+                    }
+                }
+            }
+        ];
+
+        let currentPage = 0;
+        let currentDifficulty = 'facil';
+        let typingTimer = null;
+        let currentSize = 'p';
+
+        const selectEl = document.getElementById('chapterSelect');
+        pages.forEach((p, i) => {
+            const opt = document.createElement('option');
+            opt.value = i;
+            opt.textContent = `${String(i + 1).padStart(2, '0')}. ${p.title}`;
+            selectEl.appendChild(opt);
+        });
+
+        function renderPage() {
+            const p = pages[currentPage];
+            const qData = p.levels[currentDifficulty];
+            selectEl.value = currentPage;
+            document.getElementById('pageIndicator').textContent = `Página ${currentPage + 1} de ${pages.length}`;
+            document.getElementById('prevBtn').disabled = currentPage === 0;
+            document.getElementById('nextBtn').disabled = currentPage === pages.length - 1;
+
+            const diagramHTML = p.svg ? `<div class="diagram-card">${p.svg}<span>${p.caption}</span></div>` : '';
+            const optsHTML = qData.options.map((o, idx) =>
+                `<button class="opt-item" onclick="checkAnswer(${idx}, this)">
+                    <span class="opt-letter">${String.fromCharCode(65 + idx)}</span>
+                    <span>${o}</span>
+                </button>`
+            ).join('');
+
+            const container = document.getElementById('pageContainer');
+            container.classList.remove('page-slide');
+            void container.offsetWidth;
+            container.classList.add('page-slide');
+
+            container.innerHTML = `
+                <span class="cap-tag">Capítulo ${String(currentPage + 1).padStart(2, '0')}</span>
+                <h1 class="cap-title">${p.title}</h1>
+                <p class="cap-text">${p.text}</p>
+                <div class="formula-pill">${p.formula}</div>
+                ${diagramHTML}
+                <div class="quiz-card theme-${currentDifficulty}">
+                    <div class="quiz-header">
+                        <div class="quiz-title-wrap">
+                            <strong>✍ Questão da Página</strong>
+                        </div>
+                        <div class="difficulty-tabs" role="group" aria-label="Nível de dificuldade">
+                            <button class="diff-btn facil ${currentDifficulty === 'facil' ? 'active' : ''}" onclick="setDifficulty('facil')">Fácil</button>
+                            <button class="diff-btn normal ${currentDifficulty === 'normal' ? 'active' : ''}" onclick="setDifficulty('normal')">Normal</button>
+                            <button class="diff-btn hard ${currentDifficulty === 'hard' ? 'active' : ''}" onclick="setDifficulty('hard')">Hard</button>
+                        </div>
+                    </div>
+                    <div class="quiz-question">${qData.question}</div>
+                    <div class="options-list" id="optsList">${optsHTML}</div>
+                </div>
+            `;
+
+            clearTimeout(typingTimer);
+            const lvlLabel = { facil: 'Fácil', normal: 'Normal', hard: 'Hard' }[currentDifficulty];
+            document.getElementById('boardContent').innerHTML =
+                `Cap. <b>${currentPage + 1}</b> • Nível <b style="color: var(--chalk-yellow)">${lvlLabel}</b>.<br>Responda à questão ou clique em <b>"▶ Resolver"</b>!`;
+        }
+
+        function setDifficulty(level) {
+            currentDifficulty = level;
+            renderPage();
+        }
+
+        function changePage(delta) {
+            goToPage(currentPage + delta);
+        }
+
+        function goToPage(index) {
+            if (index >= 0 && index < pages.length) {
+                currentPage = index;
+                renderPage();
+            }
+        }
+
+        function checkAnswer(idx, btn) {
+            const qData = pages[currentPage].levels[currentDifficulty];
+            const buttons = document.querySelectorAll('#optsList .opt-item');
+            buttons.forEach(b => b.classList.remove('right', 'wrong'));
+
+            if (idx === qData.correct) {
+                btn.classList.add('right');
+            } else {
+                btn.classList.add('wrong');
+                buttons[qData.correct].classList.add('right');
+            }
+            startBoardSolution(true);
+        }
+
+        function setBoardSize(size) {
+            const board = document.getElementById('chalkboard');
+            board.style.width = '';
+            board.style.height = '';
+            board.classList.remove('size-p', 'size-m', 'size-g');
+            board.classList.add(`size-${size}`);
+            currentSize = size;
+
+            ['p', 'm', 'g'].forEach(s => {
+                document.getElementById(`btn-${s}`).classList.toggle('active', s === size);
+            });
+
+            requestAnimationFrame(keepBoardInViewport);
+        }
+
+        function keepBoardInViewport() {
+            const board = document.getElementById('chalkboard');
+            if (!board.style.left) return;
+            const rect = board.getBoundingClientRect();
+            const maxX = Math.max(0, window.innerWidth - rect.width - 8);
+            const maxY = Math.max(0, window.innerHeight - rect.height - 8);
+            board.style.left = Math.max(8, Math.min(rect.left, maxX)) + 'px';
+            board.style.top = Math.max(8, Math.min(rect.top, maxY)) + 'px';
+        }
+
+        function startBoardSolution(autoExpand = false) {
+            const content = document.getElementById('boardContent');
+            if (autoExpand && currentSize === 'p') {
+                setBoardSize('m');
+            }
+
+            clearTimeout(typingTimer);
+            const lvlLabel = { facil: 'Fácil', normal: 'Normal', hard: 'Hard' }[currentDifficulty];
+            const sol = pages[currentPage].levels[currentDifficulty].solution;
+            content.innerHTML = `<div class="chalk-title">✎ Resolução — Cap. ${String(currentPage + 1).padStart(2, '0')} (${lvlLabel})</div>`;
+
+            const blocks = [
+                `<div class="chalk-block"><span class="chalk-label">1. Dados do Problema</span><div>${sol.dados}</div></div>`,
+                `<div class="chalk-block"><span class="chalk-label">2. Fórmula / Conceito</span><div class="chalk-formula-box">${sol.regra}</div></div>`,
+                `<div class="chalk-block"><span class="chalk-label">3. Desenvolvimento</span><div class="chalk-calc">${sol.calculo}</div></div>`,
+                `<div class="chalk-block"><span class="chalk-label">4. Conclusão</span><div class="chalk-final-box">${sol.resposta}</div></div>`
+            ];
+
+            let idx = 0;
+            function showNextBlock() {
+                if (idx < blocks.length) {
+                    content.insertAdjacentHTML('beforeend', blocks[idx]);
+                    content.scrollTop = content.scrollHeight;
+                    idx++;
+                    typingTimer = setTimeout(showNextBlock, 500);
+                }
+            }
+            showNextBlock();
+        }
+
+        // Arrastar e Soltar (Mouse e Touch) para a Lousa
+        const chalkboard = document.getElementById('chalkboard');
+        const boardHeader = document.getElementById('boardHeader');
+        let isDragging = false, offsetX = 0, offsetY = 0;
+
+        function startDrag(clientX, clientY) {
+            isDragging = true;
+            const rect = chalkboard.getBoundingClientRect();
+            offsetX = clientX - rect.left;
+            offsetY = clientY - rect.top;
+            chalkboard.style.right = 'auto';
+            chalkboard.style.left = rect.left + 'px';
+            chalkboard.style.top = rect.top + 'px';
+        }
+
+        function onDrag(clientX, clientY) {
+            if (!isDragging) return;
+            const maxX = Math.max(0, window.innerWidth - chalkboard.offsetWidth);
+            const maxY = Math.max(0, window.innerHeight - chalkboard.offsetHeight);
+            const newX = Math.max(0, Math.min(clientX - offsetX, maxX));
+            const newY = Math.max(0, Math.min(clientY - offsetY, maxY));
+            chalkboard.style.left = newX + 'px';
+            chalkboard.style.top = newY + 'px';
+        }
+
+        boardHeader.addEventListener('mousedown', e => {
+            if (e.target.tagName === 'BUTTON') return;
+            startDrag(e.clientX, e.clientY);
+        });
+        document.addEventListener('mousemove', e => onDrag(e.clientX, e.clientY));
+        document.addEventListener('mouseup', () => isDragging = false);
+
+        boardHeader.addEventListener('touchstart', e => {
+            if (e.target.tagName === 'BUTTON') return;
+            const touch = e.touches[0];
+            startDrag(touch.clientX, touch.clientY);
+        }, { passive: true });
+        document.addEventListener('touchmove', e => {
+            if (!isDragging) return;
+            const touch = e.touches[0];
+            onDrag(touch.clientX, touch.clientY);
+        }, { passive: true });
+        document.addEventListener('touchend', () => isDragging = false);
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'ArrowRight') changePage(1);
+            if (e.key === 'ArrowLeft') changePage(-1);
+        });
+
+        renderPage();
+    </script>
+</body>
+</html>
